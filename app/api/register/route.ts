@@ -90,7 +90,8 @@ export async function POST(req: NextRequest) {
     }
 
     const d = parsed.data;
-    const adsConsent = d.adsConsent ?? d.marketingConsent;
+    // Consenso agli annunci: solo se espresso con la sua casella. Nessun ripiego sul consenso alle comunicazioni.
+    const adsConsent = d.adsConsent === true;
     const result = await transaction(async client => {
       // Lock della fascia: serializza le registrazioni concorrenti sullo stesso orario.
       const slot = await client.query<{ id:string; capacity:number; event_date:string; start_time:string }>(

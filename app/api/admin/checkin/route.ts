@@ -36,15 +36,23 @@ export async function POST(req: NextRequest) {
       await client.query(`UPDATE registrations SET status='checked_in', checked_in_at=now(), updated_at=now() WHERE id=$1`, [row.id]);
       await client.query(`INSERT INTO registration_events (registration_id,event_type,metadata) VALUES ($1,'checked_in','{}'::jsonb)`, [row.id]);
       await queueThankYou(client, row.id);
-      return { ok: true as const, firstEntry: row };
+      // Consenso agli annunci: è salvato nell'evento 'registered' (consents.ads). Le iscrizioni
+      // precedenti alla separazione dei consensi non lo hanno: per loro vale "no".
+      const ads = await client.query<{ ads: boolean | null }>(
+        `SELECT (metadata->'consents'->>'ads')::boolean AS ads FROM registration_events
+         WHERE registration_id=$1 AND event_type='registered' AND (metadata->'consents'->>'separated')::boolean IS TRUE
+         ORDER BY created_at LIMIT 1`, [row.id]
+      );
+      return { ok: true as const, firstEntry: { ...row, adsConsent: ads.rows[0]?.ads === true } };
     }
     return { ok: true as const, firstEntry: null };
   });
 
-  // Meta Conversions API: presenza effettiva, solo al primo ingresso e solo con consenso marketing.
+  // Meta Conversions API: presenza effettiva, solo al primo ingresso e solo con il consenso agli
+  // annunci personalizzati (non basta quello alle comunicazioni).
   // action_source 'physical_store': la conversione avviene di persona in sede (non sul sito e non
   // generata in automatico da un sistema). Niente IP/user agent: sarebbero quelli dello staff.
-  if (result.ok && result.firstEntry?.marketing_consent) {
+  if (result.ok && result.firstEntry?.adsConsent) {
     const guest = result.firstEntry;
     trackMetaEvent(guest.id, {
       eventName: 'Attended',
