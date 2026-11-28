@@ -47,6 +47,14 @@ export const registrationSchema = z.object({
   utmSource: optionalText(100),
   utmMedium: optionalText(100),
   utmCampaign: optionalText(120),
+  // Attribuzione del canale (report /admin/fonti): facoltativi, salvati nel metadata dell'evento 'registered'.
+  utmContent: optionalText(120),
+  utmTerm: optionalText(120),
+  // Solo il dominio del sito di provenienza (es. l.instagram.com) e il percorso della pagina di arrivo.
+  referrerHost: z.preprocess(emptyToUndefined, z.string().trim().toLowerCase().max(100).regex(/^[a-z0-9.-]+$/).optional()).catch(undefined),
+  landingPage: z.preprocess(emptyToUndefined, z.string().trim().max(120).regex(/^\/[^\s?#]*$/).optional()).catch(undefined),
+  hasFbclid: z.preprocess(emptyToUndefined, z.boolean().optional()).catch(undefined),
+  hasGclid: z.preprocess(emptyToUndefined, z.boolean().optional()).catch(undefined),
   // Tracciamento (Meta Conversions API): facoltativi. Un valore non valido viene scartato,
   // non deve mai far fallire la registrazione.
   fbp: z.preprocess(emptyToUndefined, z.string().trim().max(200).regex(/^fb\.\d+\.\d+\.[A-Za-z0-9_.-]+$/).optional()).catch(undefined),

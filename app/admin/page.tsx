@@ -105,6 +105,13 @@ const quickLinks = [
     tone: 'cream',
   },
   {
+    href: '/admin/fonti',
+    eyebrow: 'Marketing',
+    title: 'Fonti delle iscrizioni',
+    text: 'Iscrizioni per canale: pubblicità Meta, organico, in sede.',
+    tone: 'cream',
+  },
+  {
     href: '/api/admin/export',
     eyebrow: 'Dati',
     title: 'Esporta CSV',

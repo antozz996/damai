@@ -143,6 +143,16 @@ export async function POST(req: NextRequest) {
           partySize, children: d.children, existingBookingVenue: d.existingBookingVenue ?? null,
           // Prova dei due consensi facoltativi (comunicazioni / annunci Meta), separati dal 27/11/2026.
           consents: { marketing: d.marketingConsent, ads: adsConsent, separated: d.adsConsent !== undefined },
+          // Dati di provenienza per il report per canale (/admin/fonti, lib/channel.ts).
+          // utm_source/medium/campaign restano nelle colonne di registrations.
+          attribution: {
+            utm_content: d.utmContent ?? null,
+            utm_term: d.utmTerm ?? null,
+            referrer_host: d.referrerHost ?? null,
+            landing_page: d.landingPage ?? null,
+            fbclid: d.hasFbclid === true,
+            gclid: d.hasGclid === true,
+          },
         })]
       );
 

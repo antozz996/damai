@@ -99,6 +99,7 @@ export default async function ArchiveDashboard({ edition }: { edition: Edition }
     { href: edHref('/admin/registrations', edition), eyebrow: 'Ospiti e lead', title: 'Registrazioni', text: 'Consulta le schede e aggiorna lo stato dei lead.', tone: 'navy' },
     { href: edHref('/admin/slots/overview', edition), eyebrow: 'Presenze', title: 'Prenotati per slot', text: 'Nominativi per giorno e fascia.', tone: 'cream' },
     { href: edHref('/admin/slots', edition), eyebrow: 'Storico', title: 'Fasce orarie', text: 'Capienze e prenotati di ogni fascia.', tone: 'cream' },
+    { href: edHref('/admin/fonti', edition), eyebrow: 'Marketing', title: 'Fonti delle iscrizioni', text: 'Iscrizioni per canale e campagna.', tone: 'cream' },
     { href: edHref('/api/admin/export', edition), eyebrow: 'Dati', title: 'Esporta CSV', text: 'Elenco completo con uscite, cadeau e lead.', tone: 'gold' },
   ];
 
