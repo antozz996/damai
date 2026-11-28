@@ -71,9 +71,12 @@ export async function POST(req: NextRequest) {
     return json(req, { ok: false, error: 'validation', fields: [] }, 400);
   }
 
-  // Honeypot: se `website` e' valorizzato e' un bot, finto successo senza salvare ne' inviare.
-  const honeypot = body && typeof body === 'object' ? (body as Record<string, unknown>).website : undefined;
+  // Honeypot: se `hp` e' valorizzato e' un bot, finto successo senza salvare ne' inviare.
+  // Il vecchio campo `website` NON conta piu': il riempimento automatico di iOS lo compilava
+  // e richieste vere venivano scartate (28/11/2026).
+  const honeypot = body && typeof body === 'object' ? (body as Record<string, unknown>).hp : undefined;
   if (typeof honeypot === 'string' && honeypot.trim() !== '') {
+    console.warn('[contact] honeypot: richiesta scartata come bot');
     return json(req, { ok: true }, 200);
   }
 

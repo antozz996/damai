@@ -75,7 +75,7 @@ export default function RegistrationForm() {
       existingBookingDate: bookingVenue ? fd.get('existingBookingDate') || undefined : undefined,
       companions: Number(fd.get('companions') || 0),
       children: Number(fd.get('children') || 0),
-      website: fd.get('website') || undefined,
+      hp: fd.get('dm_hp_x7') || undefined,
       source: fd.get('source') || undefined,
       notes: fd.get('notes') || undefined,
       slotId,
@@ -108,8 +108,7 @@ export default function RegistrationForm() {
     <form onSubmit={submit} className="form-main">
       {/* Honeypot anti-bot: invisibile agli ospiti, deve restare vuoto. */}
       <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
-        <label htmlFor="website">Sito web</label>
-        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+        <input name="dm_hp_x7" type="text" tabIndex={-1} autoComplete="off" data-1p-ignore="true" data-lpignore="true" data-form-type="other" />
       </div>
       <div className="grid">
         <div className="field"><label htmlFor="firstName">Nome *</label><input id="firstName" name="firstName" required minLength={2} autoComplete="given-name" /></div>

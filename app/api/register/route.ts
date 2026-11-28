@@ -73,10 +73,13 @@ export async function POST(req: NextRequest) {
     return json(req, { error: 'Controlla i dati inseriti e riprova.' }, 400);
   }
 
-  // Honeypot: il campo `website` è invisibile agli ospiti. Se è valorizzato è un bot:
+  // Honeypot: il campo `hp` è invisibile agli ospiti. Se è valorizzato è un bot:
   // rispondiamo con un finto successo senza salvare né inviare nulla.
-  const honeypot = body && typeof body === 'object' ? (body as Record<string, unknown>).website : undefined;
+  // Il vecchio campo `website` NON conta più: il riempimento automatico di iOS lo compilava
+  // e iscrizioni vere ricevevano un codice finto (biglietto 404, nessuna email) — 28/11/2026.
+  const honeypot = body && typeof body === 'object' ? (body as Record<string, unknown>).hp : undefined;
   if (typeof honeypot === 'string' && honeypot.trim() !== '') {
+    console.warn('[register] honeypot: iscrizione scartata come bot');
     const qrToken = randomUUID();
     const fakeCode = makeCode();
     return json(req, { registrationCode: fakeCode, qrToken, ticketUrl: ticketUrl(qrToken), eventId: makeEventId(fakeCode) }, 201);
