@@ -50,7 +50,8 @@ Copia `.env.example` e configura:
 | `CORS_ALLOWED_ORIGINS` | Origini autorizzate, separate da virgola |
 | `WALK_IN_PUBLIC` | `true` per rendere pubblica la registrazione walk-in self-service (`/walk-in`) |
 | `ADMIN_USER`, `ADMIN_PASSWORD` | Credenziali Basic Auth dell'area staff |
-| `CRON_SECRET` | Segreto del cron comunicazioni |
+| `CRON_SECRET` | Segreto dei cron (comunicazioni e pulizia dati) |
+| `RETENTION_PURGE_ENABLED` | `true` = il cron `/api/cron/retention` cancella davvero; altrimenti è una prova a secco che restituisce solo i conteggi |
 | Resend / WhatsApp | Facoltativi, vedi `.env.example` |
 | `UNSUBSCRIBE_SECRET` | Segreto (almeno 16 caratteri) che firma i link di disiscrizione `/unsubscribe`; senza, la campagna email non parte. Non va cambiato dopo un invio |
 | `LDV_CAMPAIGN_ENABLED` | `true` per abilitare il pulsante «Invia a tutti» della campagna La Dolce Vita |
@@ -71,6 +72,11 @@ Pubbliche solo con `REGISTRATIONS_OPEN=true`:
 - `/ticket/[token]` — biglietto personale con QR
 - `/` — pagina di registrazione di riserva
 - `/api/cron/communications` — coda comunicazioni (richiede `Authorization: Bearer CRON_SECRET`)
+
+Sempre raggiungibile (anche a registrazioni chiuse):
+
+- `/api/cron/retention` — pulizia dati ogni notte (iscrizioni 12 mesi dopo l'evento, richieste preventivo e registro cookie 24 mesi; `email_suppressions` conservata). Prova a secco salvo `RETENTION_PURGE_ENABLED=true`; query equivalente in `db/retention-dry-run.sql` (richiede `Authorization: Bearer CRON_SECRET`)
+- `/privacy` — redirect permanente all'informativa del sito
 
 Sempre pubbliche: `/privacy` e `/unsubscribe?t=<token>` (disiscrizione dalle email promozionali, anche a registrazioni chiuse).
 

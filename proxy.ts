@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { EVENT } from '@/lib/event';
+import { EVENT, PRIVACY_URL } from '@/lib/event';
 import { PUBLIC_CORS_ROUTES, corsHeaders } from '@/lib/cors';
 
 /**
@@ -37,7 +37,7 @@ const CLOSED_HTML = `<!doctype html>
   <h1>Le registrazioni al ${EVENT.name} sono chiuse</h1>
   <p>In questo momento non è possibile registrarsi e questa pagina non raccoglie dati.</p>
   <p>Per informazioni sull'evento visita <a href="${EVENT.publicPageUrl}">la pagina del Christmas Village</a> o scrivici su WhatsApp al <a href="https://wa.me/393762115726">+39 376 211 5726</a>.</p>
-  <p><a href="/privacy">Informativa privacy</a></p>
+  <p><a href="${PRIVACY_URL}">Informativa privacy</a></p>
 </main>
 </body>
 </html>`;
@@ -137,6 +137,9 @@ export function proxy(request: NextRequest) {
   if (pathname === '/api/contact') return NextResponse.next();
   // Registro dei consensi del banner cookie del sito: sempre pubblico (audit LP-03).
   if (pathname === '/api/consent-log') return NextResponse.next();
+  // Cron (pulizia dei dati, comunicazioni come il ringraziamento del giorno dopo): devono girare
+  // anche a registrazioni chiuse. Ognuna si autentica da sola con CRON_SECRET.
+  if (pathname.startsWith('/api/cron/')) return NextResponse.next();
 
   if (!EVENT.openRegistrations) return closedResponse(request, pathname);
 

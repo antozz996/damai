@@ -15,6 +15,8 @@ function sampleGuest(body: Record<string, unknown>, email: string, uniqueCode: b
     qrToken: randomUUID(),
     eventDate: /^\d{4}-\d{2}-\d{2}$/.test(String(body.eventDate || '')) ? String(body.eventDate) : '2026-12-12',
     startTime: /^\d{2}:\d{2}/.test(String(body.startTime || '')) ? String(body.startTime) : '17:30',
+    // Ringraziamento con invito commerciale (consenso comunicazioni): ?marketingConsent=1
+    marketingConsent: ['1', 'true', 'on'].includes(String(body.marketingConsent ?? '')),
   };
 }
 

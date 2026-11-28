@@ -33,6 +33,9 @@ export const EVENT = {
   },
 };
 
+/** Informativa privacy del Christmas Village sul sito: /privacy del backend rimanda qui. */
+export const PRIVACY_URL = 'https://www.damaigarden.it/christmas-village/privacy/';
+
 /** Strutture presso cui l'ospite può avere già un evento prenotato. */
 export const BOOKING_VENUES = ['Playa Luna', 'Culto', 'Damai'] as const;
 export type BookingVenue = (typeof BOOKING_VENUES)[number];

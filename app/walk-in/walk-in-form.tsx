@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { PRIVACY_URL } from '@/lib/event';
 
 const EVENT_TYPES = [
   'Solo Christmas Village',
@@ -31,9 +32,10 @@ export default function WalkInForm() {
   const [guestCount, setGuestCount] = useState('');
   const [notes, setNotes] = useState('');
 
-  // Consensi
-  const [privacyConsent, setPrivacyConsent] = useState(true);
+  // Presa visione dell'informativa (obbligatoria, mai pre-spuntata) e due consensi facoltativi separati.
+  const [privacyRead, setPrivacyRead] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
+  const [adsConsent, setAdsConsent] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,8 +54,8 @@ export default function WalkInForm() {
       return;
     }
 
-    if (!privacyConsent) {
-      setError('È necessario accettare l’informativa sulla privacy per procedere.');
+    if (!privacyRead) {
+      setError('Per procedere conferma di aver letto l’informativa privacy.');
       return;
     }
 
@@ -74,8 +76,9 @@ export default function WalkInForm() {
           plannedEventDate: plannedEventDate.trim() || undefined,
           guestCount: guestCount ? Number(guestCount) : undefined,
           notes: notes.trim() || undefined,
-          privacyConsent: true,
+          privacyConsent: privacyRead,
           marketingConsent,
+          adsConsent,
         }),
       });
 
@@ -273,13 +276,13 @@ export default function WalkInForm() {
         <label className="walkin-consent-item">
           <input
             type="checkbox"
-            checked={privacyConsent}
-            onChange={(e) => setPrivacyConsent(e.target.checked)}
+            checked={privacyRead}
+            onChange={(e) => setPrivacyRead(e.target.checked)}
             required
             disabled={loading}
           />
           <span>
-            Ho letto e accetto l’<a href="/privacy" target="_blank" rel="noopener noreferrer">informativa sulla privacy</a> per la gestione della visita. *
+            Ho letto l’<a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">informativa privacy</a>. *
           </span>
         </label>
 
@@ -291,7 +294,19 @@ export default function WalkInForm() {
             disabled={loading}
           />
           <span>
-            Desidero ricevere proposte dedicate ed eventi futuri da DAMAI Event Garden. (Facoltativo)
+            Sì, voglio ricevere in anteprima le date 2027, gli eventi Damai e le condizioni riservate a chi ha partecipato al Christmas Village. (Facoltativo)
+          </span>
+        </label>
+
+        <label className="walkin-consent-item">
+          <input
+            type="checkbox"
+            checked={adsConsent}
+            onChange={(e) => setAdsConsent(e.target.checked)}
+            disabled={loading}
+          />
+          <span>
+            Sì, potete usare i miei dati per mostrarmi annunci personalizzati di Damai su Facebook e Instagram. (Facoltativo)
           </span>
         </label>
       </div>

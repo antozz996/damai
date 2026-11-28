@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { BOOKING_VENUES } from '@/lib/event';
+import { BOOKING_VENUES, PRIVACY_URL } from '@/lib/event';
 
 type Slot = {
   id: string;
@@ -140,7 +140,7 @@ export default function RegistrationForm() {
           ))}
         </div>
         <div className="field full checks">
-          <label className="check"><input name="privacyConsent" type="checkbox" required /> <span>Ho letto l’<a href="/privacy" target="_blank" rel="noopener noreferrer">informativa privacy</a> e acconsento al trattamento dei dati necessario alla gestione della registrazione e della visita. *</span></label>
+          <label className="check"><input name="privacyConsent" type="checkbox" required /> <span>Ho letto l’<a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">informativa privacy</a>. *</span></label>
           <label className="check"><input name="marketingConsent" type="checkbox" /> <span>Sì, voglio ricevere in anteprima le date 2027, gli eventi Damai e le condizioni riservate a chi ha partecipato al Christmas Village. (facoltativo)</span></label>
           <label className="check"><input name="adsConsent" type="checkbox" /> <span>Sì, potete usare i miei dati per mostrarmi annunci personalizzati di Damai su Facebook e Instagram. (facoltativo)</span></label>
         </div>

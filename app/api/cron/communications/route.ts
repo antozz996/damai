@@ -15,7 +15,7 @@ const SEND_PAUSE_MS = 550;
 type QueueRow = {
   id:number; channel:'email'|'whatsapp'; message_type:CommunicationType; attempts:number;
   first_name:string; last_name:string; phone:string; email:string; registration_code:string;
-  qr_token:string; event_date:string; start_time:string; slot_started:boolean;
+  qr_token:string; event_date:string; start_time:string; slot_started:boolean; marketing_ok:boolean;
 };
 
 export async function GET(req: NextRequest) {
@@ -40,7 +40,11 @@ export async function GET(req: NextRequest) {
     SELECT c.id, c.channel, c.message_type, c.attempts,
       r.first_name, r.last_name, r.phone, r.email, r.registration_code, r.qr_token::text,
       s.event_date::text, s.start_time::text,
-      (((s.event_date + s.start_time) AT TIME ZONE 'Europe/Rome') <= now()) AS slot_started
+      (((s.event_date + s.start_time) AT TIME ZONE 'Europe/Rome') <= now()) AS slot_started,
+      -- Invito commerciale nel ringraziamento: solo con consenso alle comunicazioni e senza disiscrizione.
+      (r.marketing_consent AND NOT EXISTS (
+        SELECT 1 FROM email_suppressions es WHERE es.email = lower(trim(r.email))
+      )) AS marketing_ok
     FROM communications c
     JOIN registrations r ON r.id=c.registration_id
     JOIN open_day_slots s ON s.id=r.slot_id
@@ -68,6 +72,7 @@ export async function GET(req: NextRequest) {
     const guest: Guest = {
       firstName:row.first_name,lastName:row.last_name,phone:row.phone,email:row.email,
       registrationCode:row.registration_code,qrToken:row.qr_token,eventDate:row.event_date,startTime:row.start_time,
+      marketingConsent:row.marketing_ok === true,
     };
     try {
       const result = row.channel === 'email'

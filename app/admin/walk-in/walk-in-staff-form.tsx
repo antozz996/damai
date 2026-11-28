@@ -275,6 +275,11 @@ export default function WalkInStaffForm() {
             </p>
           </div>
 
+          <p style={{ margin: 0, fontSize: '12px', color: '#695e52', lineHeight: 1.4 }}>
+            Prima di registrare, di&apos; all&apos;ospite che i suoi dati servono solo a gestire l&apos;ingresso e che l&apos;informativa
+            è su damaigarden.it/christmas-village/privacy (cartello al desk). Da qui non si raccolgono consensi a comunicazioni o annunci.
+          </p>
+
           <button type="submit" disabled={loading} className="staff-submit-btn">
             {loading ? 'Registrazione in corso...' : 'Registra Ospite al Desk'}
           </button>

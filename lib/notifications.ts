@@ -11,10 +11,16 @@ type Guest = {
   qrToken: string;
   eventDate: string;
   startTime: string;
+  /**
+   * Solo per il ringraziamento: true se l'ospite ha il consenso alle comunicazioni
+   * promozionali e non si è disiscritto. Senza, il messaggio contiene solo il ringraziamento.
+   */
+  marketingConsent?: boolean;
 };
 
 import {
   EVENT,
+  PRIVACY_URL,
   checkinUrl as eventCheckinUrl,
   publicBaseUrl as baseUrl,
   ticketUrl as eventTicketUrl,
@@ -68,14 +74,20 @@ function emailCopy(type: CommunicationType, guest: Guest) {
   const date = prettyDate(guest.eventDate);
   const time = guest.startTime.slice(0,5);
   const link = ticketUrl(guest);
-  if (isThankYou(type)) return {
-    subject: `${EVENT.name} · Grazie per essere stati con noi`,
-    eyebrow: 'Grazie di cuore',
-    heading: 'Grazie per aver condiviso con noi la magia del Natale',
-    text: `È stato un piacere accoglierti al ${EVENT.name}. Speriamo che le luci, i profumi e i sorrisi di questi giorni ti accompagnino fino alle feste. Se stai pensando a un evento da festeggiare al Damai, il nostro team è a tua disposizione.`,
-    preheader: 'Grazie per aver condiviso con noi la magia del Natale.',
-    cta: 'Scrivi al team Damai', link: 'https://www.damaigarden.it/#contatti',
-  };
+  if (isThankYou(type)) {
+    const thanks = `È stato un piacere accoglierti al ${EVENT.name}. Speriamo che le luci, i profumi e i sorrisi di questi giorni ti accompagnino fino alle feste.`;
+    // L'invito commerciale (frase finale e pulsante) è marketing: solo con il consenso alle comunicazioni.
+    const promo = guest.marketingConsent === true;
+    return {
+      subject: `${EVENT.name} · Grazie per essere stati con noi`,
+      eyebrow: 'Grazie di cuore',
+      heading: 'Grazie per aver condiviso con noi la magia del Natale',
+      text: promo ? `${thanks} Se stai pensando a un evento da festeggiare al Damai, il nostro team è a tua disposizione.` : thanks,
+      preheader: 'Grazie per aver condiviso con noi la magia del Natale.',
+      cta: promo ? 'Scrivi al team Damai' : '',
+      link: promo ? 'https://www.damaigarden.it/#contatti' : '',
+    };
+  }
   // Il promemoria parte dal cron giornaliero: il testo non dice "domani" perché
   // può arrivare anche la mattina stessa dell'evento.
   if (isReminder(type)) return {
@@ -188,7 +200,7 @@ function renderEmailHtml(type: CommunicationType, guest: Guest, copy: ReturnType
                 <h1 class="email-title" style="margin:14px 0 18px;font-family:${SERIF};font-size:34px;line-height:1.18;font-weight:normal;color:${BRAND.cream};">${heading}</h1>
                 <p style="margin:0;font-family:${SERIF};font-size:17px;line-height:1.65;color:${BRAND.cream};">Ciao ${firstName},<br>${text}</p>
               </td>
-            </tr>${qrBlock}
+            </tr>${qrBlock}${copy.cta ? `
             <tr>
               <td class="email-pad" align="center" style="padding:32px 48px 0;">
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
@@ -200,7 +212,7 @@ function renderEmailHtml(type: CommunicationType, guest: Guest, copy: ReturnType
                 </table>
                 ${thanks ? '' : `<p style="margin:16px 0 0;font-family:${SERIF};font-size:12px;line-height:1.5;color:${BRAND.soft};">Se il pulsante non funziona, apri questo indirizzo:<br><a href="${link}" style="color:${BRAND.gold};text-decoration:underline;word-break:break-all;">${link}</a></p>`}
               </td>
-            </tr>
+            </tr>` : ''}
             <tr>
               <td class="email-pad" align="center" style="padding:34px 48px 36px;">
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td width="72" height="1" bgcolor="${BRAND.gold}" style="width:72px;height:1px;font-size:0;line-height:0;background:${BRAND.gold};">&nbsp;</td></tr></table>
@@ -306,7 +318,7 @@ export function renderLdvInvite(invite: LdvInvite) {
   const why = 'Ricevi questa email perché hai partecipato o ti sei registrato agli Open Days «La Dolce Vita» di Damai Event Garden e in quell’occasione ci hai lasciato questo indirizzo. È un invito a un evento analogo, inviato una sola volta.';
   const preheader = 'Sabato 12 e domenica 13 dicembre: ingresso gratuito su registrazione, posti limitati per fascia.';
   const registerUrl = ldvInviteRegisterUrl();
-  const privacyUrl = `${baseUrl()}/privacy`;
+  const privacyUrl = PRIVACY_URL;
 
   const text = [
     greeting,

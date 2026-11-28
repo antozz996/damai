@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import localFont from 'next/font/local';
 import RegistrationForm from './registration-form';
-import { EVENT } from '@/lib/event';
+import { EVENT, PRIVACY_URL } from '@/lib/event';
 
 export const dynamic = 'force-dynamic';
 
@@ -75,7 +75,7 @@ export default function HomePage() {
       <footer className="ldv-footer">
         <span className="ldv-nav-brand"><DamaiLogo /></span>
         <p>{EVENT.name} · 12 e 13 dicembre 2026</p>
-        <a href="/privacy">Informativa privacy</a>
+        <a href={PRIVACY_URL}>Informativa privacy</a>
       </footer>
     </main>
   );

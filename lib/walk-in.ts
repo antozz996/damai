@@ -43,8 +43,12 @@ export const walkInSchema = z.object({
   plannedEventDate: z.string().trim().refine(value => value === '' || isIsoDate(value), 'Data dell’evento non valida').optional(),
   guestCount: z.coerce.number().int().min(1).max(1000).optional(),
   notes: z.string().trim().max(1000).optional(),
-  privacyConsent: z.literal(true),
+  // Presa visione dell'informativa (non è un consenso: la base è l'esecuzione di misure
+  // precontrattuali). Resta salvata in registrations.privacy_consent.
+  privacyConsent: z.literal(true, { error: 'Conferma di aver letto l’informativa privacy.' }),
+  // Due consensi facoltativi e separati: comunicazioni promozionali e annunci Meta.
   marketingConsent: z.boolean().default(false),
+  adsConsent: z.boolean().default(false),
   source: z.string().trim().max(100).optional(),
   utmSource: z.string().trim().max(100).optional(),
   utmMedium: z.string().trim().max(100).optional(),
@@ -219,11 +223,16 @@ export async function createWalkIn(
   const registrationId = insert.rows[0].id;
   const qrToken = insert.rows[0].qr_token;
 
-  // Traccia evento di registrazione
+  // Traccia evento di registrazione. I consensi seguono lo stesso formato di /api/register:
+  // il check-in legge consents.ads (con separated=true) per decidere l'invio a Meta.
+  // Il walk-in ha sempre avuto un consenso agli annunci distinto (o nessuno): separated=true.
   await client.query(
     `INSERT INTO registration_events (registration_id, event_type, metadata)
      VALUES ($1, 'registered', $2::jsonb)`,
-    [registrationId, JSON.stringify({ partySize, children, registration_mode: 'walk_in', method, overCapacity: isOverCapacity, slotOccupancy: used + partySize })]
+    [registrationId, JSON.stringify({
+      partySize, children, registration_mode: 'walk_in', method, overCapacity: isOverCapacity, slotOccupancy: used + partySize,
+      consents: { marketing: data.marketingConsent === true, ads: data.adsConsent === true, separated: true },
+    })]
   );
 
   // Inserisci in coda comunicazioni SOLO per email reale (conferma immediata)

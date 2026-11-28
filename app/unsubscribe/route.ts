@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { maskEmail, suppressEmail, verifyUnsubscribeToken } from '@/lib/unsubscribe';
+import { PRIVACY_URL } from '@/lib/event';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,7 +48,7 @@ function page(title: string, content: string, status: number) {
 <main>
   <div class="eyebrow">Damai Event Garden</div>
   ${content}
-  <p class="small"><a href="/privacy">Informativa privacy</a></p>
+  <p class="small"><a href="${PRIVACY_URL}">Informativa privacy</a></p>
 </main>
 </body>
 </html>`;
