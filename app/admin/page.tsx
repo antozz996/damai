@@ -105,6 +105,13 @@ const quickLinks = [
     tone: 'cream',
   },
   {
+    href: '/admin/disiscritti',
+    eyebrow: 'Comunicazioni',
+    title: 'Disiscritti',
+    text: 'Chi ha chiesto di non ricevere più email promozionali, con CSV.',
+    tone: 'cream',
+  },
+  {
     href: '/admin/fonti',
     eyebrow: 'Marketing',
     title: 'Fonti delle iscrizioni',
