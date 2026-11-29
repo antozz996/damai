@@ -52,6 +52,7 @@ export default function CampaignPanel({ rows, enabled, ready, confirmPhrase, bat
 
   const recipients = list.filter(row => row.recipient).length;
   const alreadySent = list.filter(row => row.recipient && row.sendStatus === 'sent').length;
+  const sentAndRegistered = list.filter(row => row.sendStatus === 'sent' && row.registered).length;
   const toSend = list.filter(row => row.pending).length;
 
   async function sendTest(event: FormEvent<HTMLFormElement>) {
@@ -125,19 +126,24 @@ export default function CampaignPanel({ rows, enabled, ready, confirmPhrase, bat
 
       <section className="campaign-section" aria-labelledby="campaign-list-title">
         <h2 id="campaign-list-title">Elenco destinatari</h2>
+        <p>
+          Hanno ricevuto l’invito e risultano iscritti al Christmas Village: <b>{sentAndRegistered}</b>
+          {' '}<small>(conta anche chi si era iscritto prima dell’invio)</small>
+        </p>
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>Email</th><th>Nome</th><th>Open Days</th><th>Stato</th></tr></thead>
+            <thead><tr><th>Email</th><th>Nome</th><th>Open Days</th><th>Stato</th><th>Christmas Village</th></tr></thead>
             <tbody>
               {list.map((row, index) => (
                 <tr key={index} className={row.recipient ? undefined : 'campaign-excluded'}>
                   <td>{row.masked}</td>
                   <td>{row.firstName}</td>
-                  <td>{row.cancelled ? 'Annullato' : row.attended ? 'Entrato' : 'Registrato'}{row.registered ? ' · già al Christmas Village' : ''}</td>
+                  <td>{row.cancelled ? 'Annullato' : row.attended ? 'Entrato' : 'Registrato'}</td>
                   <td>{row.state}</td>
+                  <td>{row.registered ? <b>Iscritto</b> : '—'}</td>
                 </tr>
               ))}
-              {!list.length && <tr><td colSpan={4}>Nessuna registrazione agli Open Days.</td></tr>}
+              {!list.length && <tr><td colSpan={5}>Nessuna registrazione agli Open Days.</td></tr>}
             </tbody>
           </table>
         </div>
