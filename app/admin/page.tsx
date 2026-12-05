@@ -184,6 +184,18 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     LIMIT 8
   `, [EVENT.edition]);
 
+  // Interesse dichiarato nell'iscrizione ("Stai pensando a un evento al Damai?"), registrazioni attive.
+  const interestsResult = await query<{ event_type: string; n: number; people: number }>(`
+    SELECT event_type, COUNT(*)::int AS n, COALESCE(SUM(1 + companions), 0)::int AS people
+    FROM registrations
+    WHERE edition = $1 AND status <> 'cancelled'
+    GROUP BY event_type
+    ORDER BY COUNT(*) DESC, event_type
+  `, [EVENT.edition]).catch(() => ({ rows: [] as { event_type: string; n: number; people: number }[] }));
+  const soloXmas = interestsResult.rows.find(r => r.event_type === EVENT.defaultEventType)?.n ?? 0;
+  const eventInterests = interestsResult.rows.filter(r => r.event_type !== EVENT.defaultEventType);
+  const eventInterested = eventInterests.reduce((sum, r) => sum + r.n, 0);
+
 const s = statsResult.rows[0] ?? {
     active: '0', people: '0', entered: '0', entered_people: '0', children: '0',
     cancelled: '0', hot: '0', walk_in_total: '0', customers: '0',
@@ -231,6 +243,36 @@ const s = statsResult.rows[0] ?? {
           <div className="stat"><b>{s.customers}</b><span>Clienti (evento già prenotato)</span></div>
           <div className="stat"><b>{s.hot}</b><span>Hot lead</span></div>
           <div className="stat muted-stat"><b>{s.cancelled}</b><span>Annullati / test</span></div>
+        </section>
+
+        <section className="admin-recent" aria-labelledby="interests-title">
+          <div className="admin-section-heading">
+            <div>
+              <div className="eyebrow">Tutti gli iscritti · registrazioni attive</div>
+              <h2 id="interests-title">Solo Natale o interessati a un evento</h2>
+            </div>
+            <a className="admin-text-link" href="/admin/registrations?int=evento">Vedi gli interessati a un evento →</a>
+          </div>
+          <div className="admin-mini-stats">
+            <span><a href="/admin/registrations?int=solo"><b>{soloXmas}</b> solo Christmas Village</a></span>
+            <span><a href="/admin/registrations?int=evento"><b>{eventInterested}</b> interessati a un evento</a></span>
+          </div>
+          <div className="table-wrap">
+            <table className="table admin-recent-table">
+              <thead><tr><th>Evento d’interesse</th><th>Registrazioni</th><th>Persone</th><th></th></tr></thead>
+              <tbody>
+                {eventInterests.map((r) => (
+                  <tr key={r.event_type}>
+                    <td><strong>{r.event_type}</strong></td>
+                    <td>{r.n}</td>
+                    <td>{r.people}</td>
+                    <td><a className="admin-table-link" href={`/admin/registrations?int=${encodeURIComponent(r.event_type)}`}>Vedi nominativi →</a></td>
+                  </tr>
+                ))}
+                {!eventInterests.length && <tr><td colSpan={4}>Nessuno ha ancora indicato un evento.</td></tr>}
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section className="admin-recent" aria-labelledby="slots-title">

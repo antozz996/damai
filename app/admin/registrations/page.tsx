@@ -1,5 +1,5 @@
 import { query } from '@/lib/db';
-import { edHref, LEAD_STAGES, resolveEdition, statusLabel } from '@/lib/event';
+import { EVENT, edHref, LEAD_STAGES, resolveEdition, statusLabel } from '@/lib/event';
 import EditionBar from '../edition-bar';
 import RegistrationActions from './actions';
 
@@ -40,6 +40,8 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
   const archive = !edition.current;
   const q = first(params.q).trim();
   const status = ['active', 'cancelled', 'all'].includes(first(params.status)) ? first(params.status) : 'active';
+  // Interesse dichiarato nell'iscrizione: '' = tutti, 'solo' = solo Christmas Village, 'evento' = qualsiasi evento, altrimenti un tipo preciso.
+  const interest = first(params.int).trim().slice(0, 80);
   const notice = first(params.lead) === '1' ? 'Stato del lead aggiornato.' : first(params.saved) === '1' ? 'Modifica salvata correttamente.' : first(params.cancelled) === '1' ? 'Registrazione annullata: lo slot è stato liberato.' : first(params.deleted) === '1' ? 'Record eliminato definitivamente.' : '';
 
   const countsResult = await query<{ active: string; cancelled: string; people: string }>(`
@@ -62,9 +64,15 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
     WHERE ($1 = '' OR r.registration_code ILIKE '%' || $1 || '%' OR r.first_name ILIKE '%' || $1 || '%' OR r.last_name ILIKE '%' || $1 || '%' OR r.email ILIKE '%' || $1 || '%' OR r.phone ILIKE '%' || $1 || '%')
       AND ($2 = 'all' OR ($2 = 'active' AND r.status <> 'cancelled') OR ($2 = 'cancelled' AND r.status = 'cancelled'))
       AND r.edition = $3
+      AND ($4 = '' OR ($4 = 'solo' AND r.event_type = $5) OR ($4 = 'evento' AND r.event_type <> $5)
+        OR ($4 NOT IN ('solo', 'evento') AND r.event_type = $4))
     ORDER BY r.created_at DESC
     LIMIT 500
-  `, [q, status, edition.id]);
+  `, [q, status, edition.id, interest, EVENT.defaultEventType]);
+
+  const interestTypes = await query<{ event_type: string }>(`
+    SELECT DISTINCT event_type FROM registrations WHERE edition = $1 AND event_type <> $2 ORDER BY event_type
+  `, [edition.id, EVENT.defaultEventType]).then(r => r.rows.map(x => x.event_type)).catch(() => [] as string[]);
 
   const counts = countsResult.rows[0] ?? { active: '0', cancelled: '0', people: '0' };
 
@@ -102,6 +110,14 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
               <option value="active">Solo attive</option>
               <option value="cancelled">Annullate / test</option>
               <option value="all">Tutte</option>
+            </select>
+          </label>
+          <label>Interesse
+            <select name="int" defaultValue={interest}>
+              <option value="">Tutti</option>
+              <option value="solo">Solo Christmas Village</option>
+              <option value="evento">Interessati a un evento</option>
+              {interestTypes.map(type => <option key={type} value={type}>{type}</option>)}
             </select>
           </label>
           <button type="submit">Cerca</button>
