@@ -3,7 +3,7 @@ import {
 } from '@/lib/campaign';
 import { LDV_INVITE_SUBJECT, LDV_INVITE_SUBJECT_ALT, ldvInviteRegisterUrl, ldvInviteSubject, renderLdvInvite } from '@/lib/notifications';
 import { maskEmail, unsubscribeConfigured } from '@/lib/unsubscribe';
-import { publicBaseUrl } from '@/lib/event';
+import { EVENT, publicBaseUrl } from '@/lib/event';
 import CampaignPanel, { type PanelRow } from './campaign-panel';
 import './campaign.css';
 
@@ -41,6 +41,8 @@ export default async function LdvCampaignPage() {
     invalid: row.invalid,
     suppressed: row.suppressed,
     registered: row.registered,
+    // Solo i tipi di evento diversi da "Solo Christmas Village" (nessun dato personale).
+    eventInterests: row.xmasInterests.filter(type => type !== EVENT.defaultEventType),
     sendStatus: row.sendStatus,
     retryable: row.retryable,
   }));

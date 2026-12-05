@@ -41,6 +41,8 @@ export type AudienceRow = {
   suppressed: boolean;
   /** Ha già una registrazione attiva all'edizione corrente. */
   registered: boolean;
+  /** Interessi (tipo evento) scelti nelle registrazioni attive all'edizione corrente. */
+  xmasInterests: string[];
   sendStatus: 'sending' | 'sent' | 'failed' | null;
   /** Un nuovo tentativo è ammesso (mai inviato, fallito meno di 3 volte, o invio interrotto). */
   retryable: boolean;
@@ -58,7 +60,7 @@ export function emailConfigured(): boolean {
 export async function loadAudience(): Promise<AudienceRow[]> {
   const result = await query<{
     email: string; registration_id: string; first_name: string; all_cancelled: boolean; attended: boolean;
-    marketing_consent: boolean; suppressed: boolean; registered: boolean; send_status: AudienceRow['sendStatus'];
+    marketing_consent: boolean; suppressed: boolean; xmas_interests: string[] | null; send_status: AudienceRow['sendStatus'];
     retryable: boolean;
   }>(`
     WITH per_email AS (
@@ -74,10 +76,10 @@ export async function loadAudience(): Promise<AudienceRow[]> {
     )
     SELECT p.email, p.registration_id, p.first_name, p.all_cancelled, p.attended, p.marketing_consent,
       (s.email IS NOT NULL) AS suppressed,
-      EXISTS (
-        SELECT 1 FROM registrations n
+      (
+        SELECT array_agg(DISTINCT n.event_type ORDER BY n.event_type) FROM registrations n
         WHERE n.edition = $2 AND n.status <> 'cancelled' AND lower(trim(n.email)) = p.email
-      ) AS registered,
+      ) AS xmas_interests,
       cs.status AS send_status,
       (cs.id IS NULL
         OR (cs.status = 'failed' AND cs.attempts < $4)
@@ -97,7 +99,8 @@ export async function loadAudience(): Promise<AudienceRow[]> {
     marketingConsent: row.marketing_consent,
     invalid: !isValidEmail(row.email),
     suppressed: row.suppressed,
-    registered: row.registered,
+    registered: Boolean(row.xmas_interests?.length),
+    xmasInterests: row.xmas_interests ?? [],
     sendStatus: row.send_status,
     retryable: row.retryable,
   }));

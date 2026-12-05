@@ -10,6 +10,8 @@ export type PanelRow = {
   invalid: boolean;
   suppressed: boolean;
   registered: boolean;
+  /** Eventi a cui si è detto interessato nell'iscrizione al Christmas Village (vuoto = solo Natale). */
+  eventInterests: string[];
   sendStatus: 'sending' | 'sent' | 'failed' | null;
   retryable: boolean;
 };
@@ -53,6 +55,7 @@ export default function CampaignPanel({ rows, enabled, ready, confirmPhrase, bat
   const recipients = list.filter(row => row.recipient).length;
   const alreadySent = list.filter(row => row.recipient && row.sendStatus === 'sent').length;
   const sentAndRegistered = list.filter(row => row.sendStatus === 'sent' && row.registered).length;
+  const sentAndEvent = list.filter(row => row.sendStatus === 'sent' && row.registered && row.eventInterests.length > 0).length;
   const toSend = list.filter(row => row.pending).length;
 
   async function sendTest(event: FormEvent<HTMLFormElement>) {
@@ -128,6 +131,7 @@ export default function CampaignPanel({ rows, enabled, ready, confirmPhrase, bat
         <h2 id="campaign-list-title">Elenco destinatari</h2>
         <p>
           Hanno ricevuto l’invito e risultano iscritti al Christmas Village: <b>{sentAndRegistered}</b>
+          {' '}(solo Natale: <b>{sentAndRegistered - sentAndEvent}</b> · interessati a un evento: <b>{sentAndEvent}</b>)
           {' '}<small>(conta anche chi si era iscritto prima dell’invio)</small>
         </p>
         <div className="table-wrap">
@@ -140,7 +144,11 @@ export default function CampaignPanel({ rows, enabled, ready, confirmPhrase, bat
                   <td>{row.firstName}</td>
                   <td>{row.cancelled ? 'Annullato' : row.attended ? 'Entrato' : 'Registrato'}</td>
                   <td>{row.state}</td>
-                  <td>{row.registered ? <b>Iscritto</b> : '—'}</td>
+                  <td>
+                    {!row.registered ? '—'
+                      : row.eventInterests.length ? <><b>Iscritto</b> · interessato a: <b>{row.eventInterests.join(', ')}</b></>
+                      : <><b>Iscritto</b> · solo Natale</>}
+                  </td>
                 </tr>
               ))}
               {!list.length && <tr><td colSpan={5}>Nessuna registrazione agli Open Days.</td></tr>}
